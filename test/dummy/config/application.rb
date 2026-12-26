@@ -19,7 +19,7 @@ module Dummy
     config.public_file_server.enabled = false
     config.consider_all_requests_local = true
     config.cache_store = :null_store
-    config.action_dispatch.show_exceptions = false
+    config.action_dispatch.show_exceptions = :none
     config.action_controller.allow_forgery_protection = false
 
     # Disable logging for tests

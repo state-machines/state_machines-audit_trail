@@ -760,6 +760,71 @@ class ActiveRecordBackendTest < Minitest::Test
     assert_equal existing, ARModelRaisingContext.count
   end
 
+  def test_raising_if_record_invalid_rolls_back_an_enclosing_transaction
+    target = ARModelRaisingIf.create!
+    target.if_error = ActiveRecord::RecordInvalid
+
+    error = assert_raises(StateMachines::AuditTrail::RecordNotAudited) do
+      ARModelRaisingIf.transaction { target.start }
+    end
+
+    assert_same target, error.record
+    assert_nil error.audit_record
+    assert_kind_of ActiveRecord::RecordInvalid, error.cause
+    refute_empty target.errors[:ar_model_raising_if_state_transitions]
+    assert_equal 'waiting', ARModelRaisingIf.find(target.id).state
+    assert_equal [[nil, nil, 'waiting']], audit_rows(target)
+  end
+
+  def test_raising_if_rollback_rolls_back_an_enclosing_transaction
+    target = ARModelRaisingIf.create!
+    target.if_error = ActiveRecord::Rollback
+
+    error = assert_raises(StateMachines::AuditTrail::RecordNotAudited) do
+      ARModelRaisingIf.transaction { target.start }
+    end
+
+    assert_nil error.audit_record
+    assert_kind_of ActiveRecord::Rollback, error.cause
+    refute_empty target.errors[:ar_model_raising_if_state_transitions]
+    assert_equal 'waiting', ARModelRaisingIf.find(target.id).state
+    assert_equal [[nil, nil, 'waiting']], audit_rows(target)
+  end
+
+  def test_raising_if_without_an_enclosing_transaction_fails_the_event
+    target = ARModelRaisingIf.create!
+    target.if_error = ActiveRecord::RecordInvalid
+
+    assert_raises(StateMachines::AuditTrail::RecordNotAudited) { target.start }
+
+    assert_equal 'waiting', ARModelRaisingIf.find(target.id).state
+    assert_equal [[nil, nil, 'waiting']], audit_rows(target)
+  end
+
+  def test_raising_if_record_invalid_on_create_rolls_back_an_enclosing_transaction
+    target = ARModelRaisingIf.new(if_error: ActiveRecord::RecordInvalid)
+    existing = ARModelRaisingIf.count
+
+    assert_raises(StateMachines::AuditTrail::RecordNotAudited) do
+      ARModelRaisingIf.transaction { target.save }
+    end
+
+    assert_predicate target, :new_record?
+    assert_equal existing, ARModelRaisingIf.count
+  end
+
+  def test_raising_if_rollback_on_create_rolls_back_an_enclosing_transaction
+    target = ARModelRaisingIf.new(if_error: ActiveRecord::Rollback)
+    existing = ARModelRaisingIf.count
+
+    assert_raises(StateMachines::AuditTrail::RecordNotAudited) do
+      ARModelRaisingIf.transaction { target.save }
+    end
+
+    assert_predicate target, :new_record?
+    assert_equal existing, ARModelRaisingIf.count
+  end
+
   def test_nested_event_in_a_before_callback_keeps_the_outer_transition
     target = ARModelNestedEvent.create!
     target.start!

@@ -11,7 +11,7 @@ module StateMachines
     # save joined.
     class RecordNotAudited < ::ActiveRecord::RecordNotSaved
       # The audit record that failed its validations, or nil when the entry
-      # failed before its record was built (a :context method raising)
+      # failed before its record was built (an :if or :context method raising)
       attr_reader :audit_record
 
       def initialize(owner, audit_record, reason = audit_record.errors.full_messages.to_sentence)
@@ -38,8 +38,8 @@ module StateMachines
 
         # WHY: save turns ActiveRecord::RecordInvalid into false, and its
         # transaction block swallows ActiveRecord::Rollback, so either one raised
-        # by a :context method would let a transaction enclosing the save commit
-        # the state change without its row
+        # by an :if or :context method would let a transaction enclosing the save
+        # commit the state change without its row
         def log(object, transition)
           super
         rescue ::ActiveRecord::RecordInvalid, ::ActiveRecord::Rollback => e

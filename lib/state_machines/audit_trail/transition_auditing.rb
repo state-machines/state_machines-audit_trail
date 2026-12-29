@@ -81,15 +81,19 @@ module StateMachines
       # transition whose state change is in place, else the state the record
       # is created in
       def audit_initial(object)
-        return unless @audit_trail_options[:initial] && !action.nil? && audit_loggable?(object)
+        return unless @audit_trail_options[:initial] && !action.nil?
 
         first = Journal.of(object).first_persisted(name)
         initial = first ? first.from : read(object, :state)
-        backend.log(object, Journal::InitialTransition.new(namespace: namespace, to: initial)) unless initial.nil?
+        return if initial.nil?
+
+        backend.log(object, Journal::InitialTransition.new(namespace: namespace, to: initial)) { audit_loggable?(object) }
       end
 
+      # WHY: the backend evaluates :if inside #log, so an error it raises fails
+      # the save as one raised by a :context method does
       def audit_write(object, transition)
-        backend.log(object, transition) if audit_loggable?(object, transition)
+        backend.log(object, transition) { audit_loggable?(object, transition) }
       end
 
       # The :if option, given the transition's event arguments (none for the initial entry)

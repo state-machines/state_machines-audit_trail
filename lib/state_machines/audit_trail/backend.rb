@@ -9,8 +9,11 @@ module StateMachines
       # Resolve field values and #persist
       #   - object: the object being watched by the state_machines observer
       #   - transition: state machine transition object that state machine passes to after/before transition callbacks
+      #   - block: optional condition (the :if option); nothing is written when it returns falsy
       #
       def log(object, transition)
+        return if block_given? && !yield
+
         fields = transition_fields(object, transition)
         [*options[:context]].each do |field|
           fields[field] = resolve_context(object, field, transition)

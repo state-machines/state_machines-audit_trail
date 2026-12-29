@@ -310,6 +310,29 @@ class ARModelRaisingContext < ApplicationRecord
   end
 end
 
+class ARModelRaisingIfStateTransition < ApplicationRecord
+  belongs_to :ar_model_raising_if, class_name: 'ARModelRaisingIf'
+end
+
+# Its :if method raises if_error, when one is set
+class ARModelRaisingIf < ApplicationRecord
+  attr_accessor :if_error
+
+  state_machine :state, initial: :waiting do
+    audit_trail if: :loggable?
+
+    event :start do
+      transition waiting: :started
+    end
+  end
+
+  def loggable?
+    raise if_error if if_error
+
+    true
+  end
+end
+
 class ARModelAbortingFirstCreateStateTransition < ApplicationRecord
   belongs_to :ar_model_aborting_first_create, class_name: 'ARModelAbortingFirstCreate'
 end
@@ -949,7 +972,7 @@ module AuditTrailTestSchema
       %w[ARModel ARModelNoInitial ARModelWithContext ARModelWithMultipleContext ARModelWithValidatedContext
          ARModelWithoutNamespaceColumn ARModelConditionalAuditTrail ARModelWithValidatedInitialContext
          ARModelWithoutTransitionColumns ARModelWithOnlyToColumn ARModelWithTransitionWriters
-         ARModelWithUnwritableContext
+         ARModelWithUnwritableContext ARModelRaisingIf
          ARModelConditionalRetry ARModelHaltingCallbacks ARModelNestedSave ARModelNestedEvent
          ARModelWithRequiredContext ARLateParent ARModelDupInit ARModelRaisingBefore
          ARModelStartOnFind ARModelLocking ARModelLateStart ARModelReloadAfterSave ARModelReloadAfterCreate
@@ -999,7 +1022,7 @@ module AuditTrailTestSchema
          ARModelHaltingCallbacks ARModelDeferred ARModelNestedSave ARModelNestedEvent ARLateParent
          ARModelDupInit ARModelRaisingBefore ARModelStartOnFind
          ARModelLocking ARModelLateStart ARModelReloadAfterSave ARModelReloadAfterCreate
-         ARModelNestedSavepointSave ARModelReloadAfterAudit ARModelNestedThenReload].each do |name|
+         ARModelNestedSavepointSave ARModelReloadAfterAudit ARModelNestedThenReload ARModelRaisingIf].each do |name|
         create_transition_table(name, :state)
       end
       create_required_context_transition_table

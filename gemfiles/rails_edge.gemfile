@@ -15,7 +15,7 @@ gem "activemodel", github: "rails/rails", branch: "main"
 gem "railties", github: "rails/rails", branch: "main"
 
 platforms :mri do
-  gem "padded_cell", "~> 0.2"
+  gem "padded_cell", "~> 0.6"
 end
 
 gemspec path: "../"

@@ -13,7 +13,7 @@ gem "activerecord-jdbcsqlite3-adapter", ">= 81.0.pre1", platform: :jruby
 gem "jdbc-sqlite3", ">= 3.46", platform: :jruby
 
 platforms :mri do
-  gem "padded_cell", "~> 0.2"
+  gem "padded_cell", "~> 0.6"
 end
 
 gemspec path: "../"

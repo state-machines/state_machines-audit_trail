@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.1](https://github.com/state-machines/state_machines-audit_trail/compare/state_machines-audit_trail/v4.1.0...state_machines-audit_trail/v4.1.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **audit_trail:** `:if` raising RecordInvalid or Rollback commits the state change without its audit row ([#59](https://github.com/state-machines/state_machines-audit_trail/issues/59)) ([7c6b5be](https://github.com/state-machines/state_machines-audit_trail/commit/7c6b5bea0df8e16a071e73e2082a552e9361a6d8))
+
 ## [4.1.0](https://github.com/state-machines/state_machines-audit_trail/compare/state_machines-audit_trail/v4.0.0...state_machines-audit_trail/v4.1.0) (2026-11-22)
 
 
